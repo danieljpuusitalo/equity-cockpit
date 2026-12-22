@@ -329,3 +329,5 @@ node tests\smoke.mjs out\dashboard.html
 Every test case is a real string from the Equity Log or a real row from the
 Nordnet export, including the ones that produced false alerts on the first live
 run. A test that isn't about something that actually broke is decoration.
+
+Author: [Daniel Uusitalo](https://danieluusitalo.com)
