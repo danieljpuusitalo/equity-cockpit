@@ -666,9 +666,8 @@ tr[data-on="1"] td{background:color-mix(in srgb,var(--accent) 13%,transparent)}
 .hline{stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
 .harea{fill:color-mix(in srgb,var(--accent) 10%,transparent)!important;stroke:none}
 .hshadow{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
-.hrec,.hend{position:absolute;width:7px;height:7px;border-radius:50%;
+.hend{position:absolute;width:7px;height:7px;border-radius:50%;
   transform:translate(-50%,-50%);pointer-events:auto}
-.hrec{background:var(--surface-1);border:2px solid var(--ink-2);width:8px;height:8px}
 .hend{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 .hx{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--axis);pointer-events:none}
 .htip{position:absolute;top:6px;transform:translateX(10px);min-width:170px;pointer-events:none;

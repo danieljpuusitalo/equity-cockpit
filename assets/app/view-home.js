@@ -138,19 +138,12 @@ function curveHtml(p) {
   const line = pathOf(xs, V, lo, hi);
   const lastX = xs[xs.length - 1];
 
-  // Recorded points: what the run actually wrote down on that day, against a
-  // curve reconstructed afterwards from the lots. Drawn separately because
-  // they are separate evidence - where a dot sits off the line, one of the two
-  // is wrong, and the page should not hide which by merging them.
-  const rec = (PERF.recorded || []).map((r) => {
-    const j = CURVE.date.indexOf(r.date);
-    if (j < i0 || r.value_eur == null) return '';
-    const x = (CURVE.day[j] - days[0]) / span * 100;
-    return `<i class="hrec" style="left:${x.toFixed(2)}%;top:${yOf(r.value_eur).toFixed(2)}%"
-      title="Recorded by the run of ${esc(r.date)}: ${eur(r.value_eur)}"></i>`;
-  }).join('');
+  // What the run wrote down on a day, for the hover only. As marks on the plot
+  // they were off the scale on short periods, because the scale is the lines'
+  // own, and a run made on an old lot export is not a point on this curve.
+  const rec = new Map((PERF.recorded || []).map((r) => [r.date, r.value_eur]));
 
-  HC = {i0, xs, V, sh, IX, BI: BENCH.index || [], date: CURVE.date.slice(i0), lo, hi};
+  HC = {i0, xs, V, sh, IX, BI: BENCH.index || [], date: CURVE.date.slice(i0), rec, lo, hi};
   const first = CURVE.date[i0], last = CURVE.date[n - 1];
   return `<div class="hplot" id="hplot">
     <div class="hgrid">${ticks.map((t) => `<div class="hgl" style="top:${
@@ -160,7 +153,6 @@ function curveHtml(p) {
       ${sh ? `<path class="hshadow" d="${pathOf(xs, sh, lo, hi)}"/>` : ''}
       <path class="hline" d="${line}"/>
     </svg>
-    ${rec}
     <i class="hend" style="left:${lastX.toFixed(2)}%;top:${
       yOf(V[V.length - 1]).toFixed(2)}%"></i>
     <div class="hx" id="hx" hidden></div>
@@ -193,7 +185,9 @@ function curveHover(e) {
     <div><span>Book</span><b>${eur(v)}</b></div>
     <div><span>Return</span><b class="${cls(ret)}">${pct(ret)}</b></div>
     ${HC.sh ? `<div><span>ACWI</span><b>${eur(HC.sh[j])}</b></div>
-    <div><span>ACWI return</span><b class="${cls(bret)}">${pct(bret)}</b></div>` : ''}`;
+    <div><span>ACWI return</span><b class="${cls(bret)}">${pct(bret)}</b></div>` : ''}
+    ${HC.rec.get(HC.date[j]) == null ? '' : `<div><span>Recorded that day</span><b>${
+      eur(HC.rec.get(HC.date[j]))}</b></div>`}`;
 }
 function curveLeave() {
   const x = $('#hx'), tip = $('#htip');
@@ -213,7 +207,7 @@ function basisHtml() {
     + (BENCH.absent ? ' No ACWI series came back, so no shadow is drawn.'
        : ` Dashed: ${esc(BENCH.label || 'the benchmark')} bought with the same deposits on the
           same days, restarted level with the book on the first day shown.`)
-    + ((PERF.recorded || []).length ? ' Dots: values the daily run recorded.' : '')
+    + ((PERF.recorded || []).length ? ' Hover also shows what the daily run recorded that day.' : '')
     + atBuild('the performance series is rebuilt from the lots at build time; a live '
               + 'price moves the book value above, not this curve');
 }
