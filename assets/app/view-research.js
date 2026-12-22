@@ -140,16 +140,24 @@ function paintResearch() {
       .sort((a, b) => rsRank(a, flOf(a)) - rsRank(b, flOf(b))
         || (a.days_to_check == null) - (b.days_to_check == null)
         || (a.days_to_check || 0) - (b.days_to_check || 0));
-    return `<section class="lane"><h3><span>${v === 'No verdict' ? esc(v)
+    return `<section class="lane" data-lane="${esc(v)}"><h3><span>${v === 'No verdict' ? esc(v)
         : verdictBadge(v)}</span><span class="rt">${rows.length}${
         rows.length !== W.filter((w) => (w.verdict || 'No verdict') === v).length
           ? ' of ' + W.filter((w) => (w.verdict || 'No verdict') === v).length : ''}</span></h3>
-      ${rows.length ? rows.map((w) => rsCard(w, flOf(w), RF.get(w.ticker), NH.has(w.ticker))).join('')
-        : '<div class="lnote">Nothing in this lane under this filter.</div>'}</section>`;
+      <div class="lanebox">${rows.length ? rows.map((w) => rsCard(w, flOf(w), RF.get(w.ticker), NH.has(w.ticker))).join('')
+        : '<div class="lnote">Nothing in this lane under this filter.</div>'}</div></section>`;
   }).join('');
 
   const seg = (f, l) => `<button class="seg" data-rf="${f}" aria-pressed="${RS.f === f}">${
     l} <b>${n(f)}</b></button>`;
+  // Each lane scrolls on its own, and rebuilding the board resets all of them.
+  // A live tick puts them back; a new filter is a new list and starts at the top.
+  const at = {};
+  if (box.getAttribute('data-f') === RS.f) {
+    for (const l of box.querySelectorAll('.lane'))
+      at[l.getAttribute('data-lane')] = l.querySelector('.lanebox').scrollTop;
+  }
+  box.setAttribute('data-f', RS.f);
   box.innerHTML = `<div class="rbar">
       <div class="rsum">${W.length} on the Log · ${count('trigger-hit')} trigger${
         count('trigger-hit') === 1 ? '' : 's'} hit · ${count('trigger-near')} near · ${
@@ -160,6 +168,8 @@ function paintResearch() {
         seg('unheld', 'Not held')}${seg('look', 'Needs a look')}</div></div>
     ${W.length ? `<div class="lanes">${lanes}</div>`
       : '<div class="lnote">The Equity Log has no rows in this build.</div>'}`;
+  for (const l of box.querySelectorAll('.lane'))
+    l.querySelector('.lanebox').scrollTop = at[l.getAttribute('data-lane')] || 0;
 }
 
 on('#research', 'click', (e) => {

@@ -103,5 +103,16 @@
   --lh-loose:1.5;  /* prose meant to be read as sentences */
 
   --r-sm:3px; --r-md:7px; --r-lg:10px; --r-pill:999px;
+
+  /* One inset for every view, so the left edge stays put when the view
+     changes. The phone tier in components.css restates it. */
+  --view-pad:16px 20px 32px;
+
+  /* The chicken. The same in both themes: it is a picture, not a mark that
+     carries a reading, so it is outside the palette the checker scores. The
+     dark outline is what holds a white bird on a white rail. */
+  --px-k:#2b2320; --px-w:#fffdf6; --px-s:#ddd6c6; --px-r:#d8413a;
+  --px-o:#f29a2e; --px-y:#c96f14; --px-t:#6bb7e8;
+  --px-l:#b98552; --px-m:#8f5f38; --px-n:#754b2b; --px-h:#4a2f1d;
 }
 

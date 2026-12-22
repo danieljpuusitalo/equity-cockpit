@@ -254,6 +254,27 @@ likely to hit.
 - **The Data drawer stays a drawer**, restyled into the card system: one card
   per section, sticky headers on the card surface.
 
+### 11. The layout rules (2026-12-22)
+
+- **A row of cards closes.** Cards that share a row share its height, and every
+  row adds up to twelve tracks at each width tier. A short card is stacked with
+  another short one (`.ovstack`) rather than left ending half way down.
+- **A long list never runs on beside empty space.** Research is a board: above
+  760px the page holds still and each lane scrolls under its own title. Home
+  already scrolls, so its long lists fold behind "Show all N" instead, because a
+  scroller inside a scroller traps the wheel. Folded rows stay in the page, and
+  the act tier never folds.
+- **More to see is always hinted.** A box that scrolls fades at the edge where
+  there is more, driven by its own scroll position, so the fade is gone at the
+  end. CSS only; without scroll-driven animation there is simply no fade.
+- **Toolbars wrap between items, never inside one.** A note squeezed into a
+  one-word column makes the whole row as tall as the note.
+- **One inset for every view** (`--view-pad`), so the left edge stays put.
+- **The logo is pixel art on whole pixels.** A chicken in a pit, 3 screen pixels
+  per art pixel in the sidebar and 2 in the icon rail; anything fractional
+  blurs it. Its colours sit outside the plotted palette because it carries no
+  reading. It moves only when reduced motion is not requested.
+
 ---
 
 ## What is deliberately not built

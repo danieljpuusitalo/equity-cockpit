@@ -436,7 +436,9 @@ function themeLabel() {
   // The label is a span beside an icon; writing the button's own text would
   // take the icon with it, and the collapsed rail shows only the icon.
   const l = b.querySelector && b.querySelector('.l');
-  if (l) l.textContent = label; else b.textContent = label;
+  // "Switch to" is its own span so the phone's tab bar can drop it.
+  if (l) l.innerHTML = `<span class="lw">Switch to </span>${dark ? 'light' : 'dark'}`;
+  else b.textContent = label;
   b.setAttribute('title', label);
 }
 

@@ -18,6 +18,11 @@ const TIERNAME = {act: 'Act', watch: 'Watch', tailwind: 'Tailwind'};
 const TIERNOTE = {act: 'Nothing needs action.', watch: 'Nothing to watch.',
                   tailwind: 'No tailwinds flagged.'};
 const UPCOMING_DAYS = 30;
+// Rows a tier shows before it folds. Never the act tier: a thing that needs
+// doing is not put behind a button. What is unfolded outlives a repaint, or a
+// live tick would shut the list under the reader.
+const TIER_SHOWN = 4;
+const TIEROPEN = {};
 
 // Dates of the curve, rebuilt from the day gaps it was shipped as. The gaps
 // are what the payload carries because hundreds of ISO strings are kilobytes of repetition.
@@ -252,21 +257,31 @@ function kpiHtml(p) {
   ].join('');
 }
 
+// The number is the tier's own from alert_counts, never a second count made here.
+const foldLabel = (tier) => {
+  const n = (D.alert_counts || {})[tier];
+  return TIEROPEN[tier] ? 'Show fewer' : `Show all${n == null ? '' : ' ' + n}`;
+};
+
 function needsHtml() {
   const c = D.alert_counts || {};
   const all = D.alerts || [];
   return Object.keys(TIERNAME).map((tier) => {
     const list = all.filter((a) => a.tier === tier);
-    return `<div class="tier" data-tier="${tier}">
+    const folds = tier !== 'act' && list.length > TIER_SHOWN;
+    return `<div class="tier" data-tier="${tier}"${folds && !TIEROPEN[tier] ? '' : ' data-open'}>
       <h4><span>${TIERNAME[tier]}</span><b>${c[tier] == null ? '—' : c[tier]}</b></h4>
-      ${list.length ? list.map((a) => {
+      ${list.length ? list.map((a, i) => {
         const s = symOfAlert(a);
-        return `<details class="need" data-tier="${tier}"><summary><span class="dot"
+        return `<details class="need" data-tier="${tier}"${
+          folds && i >= TIER_SHOWN ? ' data-more' : ''}><summary><span class="dot"
           style="background:${LEVEL[a.level] || 'var(--muted)'}"></span><span
           class="t">${esc(a.title)}</span>${s ? `<button class="go" data-sym="${
           esc(s)}" title="Open ${esc(s)}">${esc(s)} &rarr;</button>` : ''}</summary>
           <p>${esc(a.detail || '')}</p></details>`;
-      }).join('') : `<div class="hnote">${TIERNOTE[tier]}</div>`}</div>`;
+      }).join('') : `<div class="hnote">${TIERNOTE[tier]}</div>`}${folds
+        ? `<button class="golink" data-fold="${tier}" aria-expanded="${
+            !!TIEROPEN[tier]}">${foldLabel(tier)}</button>` : ''}</div>`;
   }).join('');
 }
 
@@ -338,8 +353,8 @@ function paintHome() {
     <section class="kpis">${kpiHtml(p)}</section>
     <div class="hgrid2">
       ${card('Needs you', `${c.total == null ? '—' : c.total} open`, needsHtml(), 'hneeds')}
-      ${card('Movers', esc((PERIODS.find((x) => x[0] === p) || [p, p])[1]), moversHtml(p))}
-      ${card('Upcoming', `next ${UPCOMING_DAYS} days`, upcomingHtml())}
+      <div class="hcol">${card('Movers', esc((PERIODS.find((x) => x[0] === p) || [p, p])[1]), moversHtml(p))}
+      ${card('Upcoming', `next ${UPCOMING_DAYS} days`, upcomingHtml())}</div>
     </div>`;
 }
 
@@ -348,6 +363,17 @@ on('#home', 'click', (e) => {
   if (!t) return;
   const hp = t.closest('[data-hp]');
   if (hp) { state.hp = hp.getAttribute('data-hp'); paintHome(); return; }
+  // Folded in place rather than repainted, so the button keeps focus and a
+  // line that was opened stays open.
+  const f = t.closest('[data-fold]');
+  if (f) {
+    const tier = f.getAttribute('data-fold');
+    TIEROPEN[tier] = !TIEROPEN[tier];
+    f.closest('.tier').toggleAttribute('data-open', TIEROPEN[tier]);
+    f.setAttribute('aria-expanded', String(TIEROPEN[tier]));
+    f.textContent = foldLabel(tier);
+    return;
+  }
   const s = t.closest('[data-sym]');
   if (s) { e.preventDefault(); jump(s.getAttribute('data-sym')); }
 });

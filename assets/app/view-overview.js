@@ -259,7 +259,7 @@ function paintOverview() {
   // Beside the treemap, not below it. The picture shows how the book is spread
   // and these numbers say how spread that actually is - read together or not
   // at all.
-  cards.push(card('Concentration', `${conc.n || 0} names`,
+  const concentration = card('Concentration', `${conc.n || 0} names`,
     `<dl class="kv">
       <dt>Largest position</dt><dd>${num(conc.top1_pct, 1)}%</dd>
       <dt>Top five</dt><dd>${num(conc.top5_pct, 1)}%</dd>
@@ -270,11 +270,30 @@ function paintOverview() {
     <div class="lnote">Effective positions is 1/HHI: the number of equally
       sized holdings that would concentrate the book as much as this one is.
       ${num(conc.effective_n, 1)} against ${conc.n || 0} held.</div>`
-    + goLink('exp', 'Full exposure breakdown')));
+    + goLink('exp', 'Full exposure breakdown'));
 
-  cards.push(card('Correlation', `${(R.symbols || []).length} names`, corrHtml(), 'ov-6'));
+  // Listing currency, and it says so. It is the currency the line is quoted
+  // in, which is not what the businesses earn in - a US fund listed in Amsterdam
+  // is euros here and dollars underneath. Geography is the underlying.
+  const currency = card('Currency', `${(lc.rows || []).length} listed`,
+    ((lc.rows || []).length
+      ? lc.rows.map((r) => `<div class="xrow un"><div class="n">${esc(r.ccy)}</div>
+          <div class="t"><i class="f" style="width:${Math.max(0, Math.min(100, r.pct || 0))}%"></i></div>
+          <div class="p">${num(r.pct, 1)}%</div></div>`).join('')
+      : '<div class="lnote">No valued position to group.</div>')
+    + `<div class="lnote">The currency each line is listed in, not what the
+       businesses earn in: a fund quoted in euros can hold dollars underneath.
+       Geography is the look-through.${lc.n_unvalued ? ` ${lc.n_unvalued}
+       position${lc.n_unvalued === 1 ? ' has' : 's have'} no value and ${
+         lc.n_unvalued === 1 ? 'is' : 'are'} not counted.` : ''}</div>`);
+
+  // Two short cards in one column, so the pair is as tall as the treemap
+  // beside it instead of one of them ending half way down.
+  cards.push(`<div class="ovstack">${concentration}${currency}</div>`);
+
+  cards.push(card('Correlation', `${(R.symbols || []).length} names`, corrHtml(), 'ov-5'));
   cards.push(card('Risk contribution', R.book_vol_pct == null ? ''
-    : `book vol ${num(R.book_vol_pct, 1)}%`, riskHtml(), 'ov-6'));
+    : `book vol ${num(R.book_vol_pct, 1)}%`, riskHtml(), 'ov-7'));
 
   // Return beside risk: where the money came from, against where the movement
   // comes from in the card above.
@@ -287,22 +306,18 @@ function paintOverview() {
        smallest position is a rounding error; 12% on the largest one is the
        year.${con.n_unknown ? ` ${con.n_unknown} position${
          con.n_unknown === 1 ? ' has' : 's have'} no cost basis and cannot be
-       attributed.` : ''}</div>`));
+       attributed.` : ''}</div>`, 'ovmoney'));
 
-  // Listing currency, and it says so. It is the currency the line is quoted
-  // in, which is not what the businesses earn in - a US fund listed in Amsterdam
-  // is euros here and dollars underneath. Geography is the underlying.
-  cards.push(card('Currency', `${(lc.rows || []).length} listed`,
-    ((lc.rows || []).length
-      ? lc.rows.map((r) => `<div class="xrow un"><div class="n">${esc(r.ccy)}</div>
-          <div class="t"><i class="f" style="width:${Math.max(0, Math.min(100, r.pct || 0))}%"></i></div>
-          <div class="p">${num(r.pct, 1)}%</div></div>`).join('')
-      : '<div class="lnote">No valued position to group.</div>')
-    + `<div class="lnote">The currency each line is listed in, not what the
-       businesses earn in: a fund quoted in euros can hold dollars underneath.
-       Geography is the look-through.${lc.n_unvalued ? ` ${lc.n_unvalued}
-       position${lc.n_unvalued === 1 ? ' has' : 's have'} no value and ${
-         lc.n_unvalued === 1 ? 'is' : 'are'} not counted.` : ''}</div>`));
+  cards.push(card('Sector', X.sectors
+      ? `${num(X.sectors.resolved_pct, 0)}% resolved` : '',
+    ovbars((X.sectors || {}).rows, 'sector', 8)
+    + `<div class="lnote">Look-through: a fund's sleeve is spread across its
+       disclosed constituents. Yahoo publishes ten per fund, so this names
+       ${num((X.sectors || {}).resolved_pct, 0)}% of the book.</div>`));
+
+  cards.push(card('Geography', X.geography
+      ? `${num(X.geography.resolved_pct, 0)}% resolved` : '',
+    ovbars((X.geography || {}).rows, 'country', 8)));
 
   const frows = (fees.rows || []).filter((r) => r.annual_eur != null)
     .sort((a, b) => b.annual_eur - a.annual_eur).slice(0, 4);
@@ -323,18 +338,7 @@ function paintOverview() {
       }).join('') : '')
     + (nNoTer ? `<div class="lnote">${nNoTer} fund${nNoTer === 1 ? ' publishes'
         : 's publish'} no TER and ${nNoTer === 1 ? 'is' : 'are'} left out of the
-        drag, not counted as free.</div>` : '')));
-
-  cards.push(card('Sector', X.sectors
-      ? `${num(X.sectors.resolved_pct, 0)}% resolved` : '',
-    ovbars((X.sectors || {}).rows, 'sector', 8)
-    + `<div class="lnote">Look-through: a fund's sleeve is spread across its
-       disclosed constituents. Yahoo publishes ten per fund, so this names
-       ${num((X.sectors || {}).resolved_pct, 0)}% of the book.</div>`));
-
-  cards.push(card('Geography', X.geography
-      ? `${num(X.geography.resolved_pct, 0)}% resolved` : '',
-    ovbars((X.geography || {}).rows, 'country', 8)));
+        drag, not counted as free.</div>` : ''), 'ov-6'));
 
   // The overlap between funds, largest first by the euros held twice. Each
   // side's share says how much of that fund's disclosed top ten is the pair's
@@ -352,7 +356,7 @@ function paintOverview() {
            through both funds of a pair. Measured on disclosed constituents only.</div>`
       : `<div class="lnote">${lap.n_funds > 1 ? 'No two funds share a disclosed holding.'
           : 'Fewer than two funds, so nothing can overlap.'}</div>`)
-    + goLink('lap', 'Every pair')));
+    + goLink('lap', 'Every pair'), 'ov-6'));
 
   $('#ovgrid').innerHTML = cards.join('');
   watchTiles($('#ovgrid').querySelector('.tmap'));
