@@ -109,6 +109,17 @@ def test_a_lot_older_than_its_bars_pushes_the_start():
     assert c["value"][0] == pytest.approx(14)
 
 
+def test_a_venue_shut_on_the_start_day_carries_its_previous_close():
+    # A trades days 1, 4, 5; B only from day 2, and is older than its bars, so
+    # B pushes the start to day 2, when A's venue is shut.
+    history = {"AAA": series([10, None, None, 12, 13]),
+               "BBB": series([None, 20, 20, 20, 20])}
+    c = curve_of([lot(ISIN_A, 1, 10, "2024-12-01"),
+                  lot(ISIN_B, 1, 20, "2024-12-01")], history)
+    assert c["dates"][0] == "2025-01-02"
+    assert c["value"] == pytest.approx([30, 30, 32, 33])
+
+
 def test_no_lots_no_curve():
     c = curve_of([], {})
     assert c["dates"] == [] and c["cost_covered_pct"] is None

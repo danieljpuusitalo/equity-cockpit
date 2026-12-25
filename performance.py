@@ -78,8 +78,13 @@ def _closes(series):
 
 
 def _ffill(mapping, dates):
-    """Values on `dates`, carrying the last known one forward, None before the first."""
-    out, last = [], None
+    """Values on `dates`, carrying the last known one forward, None before the first.
+
+    A value dated before `dates[0]` counts as known: the curve can start on a
+    day one venue was shut, and that venue's previous close is still its price.
+    """
+    prior = max((d for d in mapping if d < dates[0]), default=None) if dates else None
+    out, last = [], mapping.get(prior)
     for day in dates:
         if day in mapping:
             last = mapping[day]
