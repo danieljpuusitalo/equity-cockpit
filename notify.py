@@ -17,6 +17,9 @@ import sources
 
 SEEN = C.STATE / "alerts-seen.json"
 NOTIFY_LEVELS = ("critical", "warning")
+# Telegram refuses a message over 4096 characters outright with a bare 400, so
+# the days with the most to say were the days nothing arrived.
+MAX_CHARS = 4000
 # Health problems worth waking you for; the rest just colour the dashboard.
 ALWAYS_NOTIFY_PREFIXES = ("trigger-hit:", "run-stale", "source-", "mapping-")
 
@@ -81,11 +84,34 @@ def compose(fresh, data):
     return "\n".join(lines)
 
 
+def split(text, limit=MAX_CHARS):
+    """Cut a long message between lines, so each part fits and none is lost.
+
+    Telegram counts UTF-16 units, so an emoji is two."""
+    size = lambda s: len(s.encode("utf-16-le")) // 2
+    parts, current = [], ""
+    for line in text.split("\n"):
+        joined = f"{current}\n{line}" if current else line
+        if current and size(joined) > limit:
+            parts.append(current)
+            joined = line
+        current = joined
+    return parts + [current]
+
+
 def send(text, token=None, chat_id=None):
     """Returns (ok, problem). Never raises - a silent phone must not kill a run."""
     token = token or _token()
     if not token:
         return False, f"no TELEGRAM_BOT_TOKEN in {C.TELEGRAM_ENV}"
+    for part in split(text):
+        ok, problem = _send_one(part, token, chat_id)
+        if not ok:
+            return False, problem
+    return True, None
+
+
+def _send_one(text, token, chat_id):
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     body = urllib.parse.urlencode({
         "chat_id": chat_id or C.TELEGRAM_CHAT_ID,

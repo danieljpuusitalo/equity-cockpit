@@ -1127,6 +1127,25 @@ def test_the_full_run_still_writes_both(one_position_book, monkeypatch):
     assert not cockpit.REFRESH_BEAT.exists(), "a full run wrote the refresh beat"
 
 
+def test_a_long_alert_message_is_split_not_refused(monkeypatch):
+    """Telegram answers 400 to anything over 4096 characters, so a 13-alert
+    morning sent nothing at all."""
+    alerts = [{"level": "warning", "key": f"k{i}", "title": f"alert {i} " + "t" * 90,
+               "detail": "d" * 400} for i in range(20)]
+    text = notify.compose(alerts, {"totals": {"value_eur": 1, "pl_pct": 0}})
+    assert len(text) > 4096
+    got = []
+    monkeypatch.setattr(notify, "_send_one",
+                        lambda part, token, chat: (got.append(part), (True, None))[1])
+
+    assert notify.send(text, token="x") == (True, None)
+    assert len(got) > 1 and all(len(p) <= 4096 for p in got)
+    assert "\n".join(got) == text, "splitting lost part of the message"
+
+    monkeypatch.setattr(notify, "_send_one", lambda *a: (False, "refused"))
+    assert notify.send(text, token="x") == (False, "refused")
+
+
 def test_the_page_says_which_kind_of_run_painted_it(one_position_book):
     """Two pages an hour apart differ in exactly one respect and the numbers do
     not show which. If the payload does not carry it, nothing can."""
