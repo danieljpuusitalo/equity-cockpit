@@ -7,6 +7,7 @@ one keeps a record of what it has already told you and stays silent otherwise.
 from __future__ import annotations
 
 import json
+import os
 import datetime as dt
 import urllib.request
 import urllib.parse
@@ -73,7 +74,10 @@ def compose(fresh, data):
         if alert.get("detail"):
             lines.append(f"   {alert['detail'][:240]}")
     lines.append("")
-    lines.append("Dashboard: " + str((C.OUT / "dashboard.html")))
+    # A cloud run renders to a disk nobody can open, so it names the published
+    # page instead.
+    lines.append("Dashboard: " + (os.environ.get("COCKPIT_DASHBOARD_URL")
+                                  or str(C.OUT / "dashboard.html")))
     return "\n".join(lines)
 
 
