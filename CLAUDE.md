@@ -76,8 +76,11 @@ only — a fresh clone has no idea how this project works.
   repo's `main`, so **a push here changes the next real run.** The Windows tasks
   `EquityCockpit` and `EquityCockpitRefresh` are disabled; re-enabling them doubles
   every alert.
-- The live `state/` and Nordnet export are in that repo. The local copies are frozen
-  at the cutover.
+- The live `state/` is in that repo; the local copy is frozen at the cutover.
+- **A new Nordnet export goes in that repo's `nordnet/`**, the only copy the schedule
+  reads. Daniel also saves it to the local input directory, for the daily markets
+  briefing. Overwrite the same file names: every `nordnet-ostoerittain*.csv` is
+  summed, so an extra `(2)` file double counts.
 - `portfolio.local.json` is required and gitignored; `portfolio.example.json` is the
   committed schema.
 - Long or scheduled runs must survive the session — launch detached with output to a

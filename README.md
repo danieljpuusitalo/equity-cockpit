@@ -83,13 +83,15 @@ and fails loudly if none does.
 basis are frozen at the export date, so a trade made after it is invisible to
 the whole system.
 
-In Nordnet: *Salkku → Osakkeet ostoerittäin → export*, and save into
+In Nordnet: *Salkku → Osakkeet ostoerittäin → export*, and put the files in **both**:
 
-```
-~\Documents\Claude\Projects\Equity Portfolio Assistant\
-```
+1. `nordnet/` in the private `equity-cockpit-private` repo, committed to `main`.
+   The scheduled cockpit reads this one, and only this one.
+2. `~/Documents/Claude/Projects/Equity Portfolio Assistant/`, which the daily
+   markets briefing and a local run read.
 
-replacing `nordnet-ostoerittain.csv` (OST) and `nordnet-ostoerittain (1).csv`
+Keep the exact file names. Every `nordnet-ostoerittain*.csv` in the folder is added
+up, so a third file such as `(2)` counts those holdings twice. You are replacing `nordnet-ostoerittain.csv` (OST) and `nordnet-ostoerittain (1).csv`
 (AOT). The dashboard shows the export age on every run and raises a warning past
 30 days.
 
