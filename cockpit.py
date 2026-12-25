@@ -240,7 +240,8 @@ def health(csv_age, csv_date, source_problems, mapping_findings,
             "title": f"Nordnet export is {csv_age} days old",
             "detail": f"Exported {csv_date}. Units and cost basis are frozen at "
                       f"that date; any trade since then is invisible. Re-export "
-                      f"'ostoerittain' from Nordnet into the project folder."})
+                      f"'ostoerittain' from Nordnet into nordnet/ in the private "
+                      f"equity-cockpit-private repo, same file names."})
 
     if last_run:
         try:
