@@ -31,8 +31,9 @@ something changed.
 
 ## Daily use
 
-You do not need to do anything. A scheduled task runs on weekday mornings,
-regenerates `out/dashboard.html`, and sends a Telegram message **only if
+You do not need to do anything. A scheduled job (the author's runs on GitHub
+Actions from a private repo; Windows tasks are the local option) runs on weekday
+mornings, regenerates `out/dashboard.html`, and sends a Telegram message **only if
 something is new**. Open the dashboard when you want it:
 
 ```
@@ -280,6 +281,9 @@ in them.
 ---
 
 ## The scheduled tasks
+
+The Windows option. Use this or a cloud schedule, never both: each alert would
+arrive twice.
 
 ```powershell
 .\install-task.ps1                 # both (re-run to change)

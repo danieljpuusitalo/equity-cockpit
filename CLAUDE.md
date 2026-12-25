@@ -70,8 +70,14 @@ only — a fresh clone has no idea how this project works.
 - `TELEGRAM_BOT_TOKEN` is read from **outside the repo**
   (`~/.claude/channels/telegram/.env`). `NOTION_TOKEN` comes from the repo's own
   gitignored `.env`. `TELEGRAM_CHAT_ID` is a literal in `config.py`.
-- Two scheduled tasks exist, not one: `EquityCockpit` (weekdays 07:40, `run`) and
-  `EquityCockpitRefresh` (weekdays every 30 min, 09:30–22:00, `refresh`).
+- **The schedule runs on GitHub Actions, not this machine** (since 2026-12-25), from
+  the private repo `danieljpuusitalo/equity-cockpit-private`: `run` weekdays 07:40,
+  `refresh` plus publish 22:20. Its `CLAUDE.md` is the authority. It checks out this
+  repo's `main`, so **a push here changes the next real run.** The Windows tasks
+  `EquityCockpit` and `EquityCockpitRefresh` are disabled; re-enabling them doubles
+  every alert.
+- The live `state/` and Nordnet export are in that repo. The local copies are frozen
+  at the cutover.
 - `portfolio.local.json` is required and gitignored; `portfolio.example.json` is the
   committed schema.
 - Long or scheduled runs must survive the session — launch detached with output to a
