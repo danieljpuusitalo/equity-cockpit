@@ -84,8 +84,16 @@ if ($CockpitArgs[0] -eq "quotes-check") {
 # Capture, then print and log separately. Tee-Object on PowerShell 5.1 takes no
 # -Encoding and writes UTF-16 into what is otherwise a UTF-8 file, which leaves
 # the log full of null bytes and unreadable by anything else.
-$output = & $python (Join-Path $here "cockpit.py") @CockpitArgs 2>&1
+#
+# PowerShell 5.1 wraps native stderr in ErrorRecords, and under Stop the first
+# line of a traceback aborts this script before anything is logged. So Stop is
+# relaxed for the call only, and each record is unwrapped to its plain text.
+$ErrorActionPreference = "Continue"
+$output = & $python (Join-Path $here "cockpit.py") @CockpitArgs 2>&1 | ForEach-Object {
+  if ($_ -is [System.Management.Automation.ErrorRecord]) { $_.Exception.Message } else { $_ }
+}
 $code = $LASTEXITCODE
+$ErrorActionPreference = "Stop"
 $output | ForEach-Object { Write-Host $_ }
 if ($output) { Add-Content -Path $log -Value ($output | Out-String).TrimEnd() -Encoding utf8 }
 
